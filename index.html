@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edebi İzmir | Premium Wordle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;600&family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body onload="showSplash()">
+    <input type="text" id="mobile-focus-input" autocomplete="off" style="position: fixed; top: -100px; left: 0; opacity: 0; z-index: -1;">
+
+    <div id="splash-screen">
+        <div class="splash-content">
+            <header>
+                <p class="subtitle">Edebiyat Yolculuğu</p>
+                <h1>EDEBİYATIMIZDA <span>İZMİR</span></h1>
+            </header>
+            <div style="margin-bottom: 20px;">
+                <input type="text" id="player-name" placeholder="Adınızı Yazın..." maxlength="15"
+                       style="width: 80%; padding: 12px; border-radius: 25px; border: 1px solid #d4af37; background: rgba(255,255,255,0.05); color: white; text-align: center; font-family: 'Poppins', sans-serif;">
+            </div>
+            <button id="start-button" onclick="startGame()">KEŞFE BAŞLA</button>
+        </div>
+    </div>
+
+    <div id="game-container" style="display: none;">
+        <header>
+            <div style="display: flex; justify-content: space-between; width: 100%; padding: 0 10px;">
+                <p class="subtitle" id="level-display">Soru 1</p>
+                <p class="subtitle" id="score-display">Puan: 0</p>
+            </div>
+            <h1>EDEBİYATIMIZDA <span>İZMİR</span></h1>
+        </header>
+        <div id="board-container">
+            <div id="board"></div>
+        </div>
+    </div>
+
+    <div id="modal">
+        <div id="modal-content-wrapper" style="
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 950px;
+            margin: auto;
+        ">
+            <h2 id="modal-title" style="font-size: 2rem; margin-bottom: 10px; color: #d4af37;">Tebrikler!</h2>
+            <p id="modal-info" style="margin-bottom: 20px; font-weight: 300; color: white;"></p>
+
+            <div id="certificate-area" style="display: none; width: 100%; text-align: center;">
+                <div id="certificate-to-print" style="
+                    position: relative;
+                    width: 842px;
+                    height: 595px;
+                    background: #ffffff;
+                    margin: 0 auto;
+                    color: #0a192f;
+                    font-family: 'Poppins', sans-serif;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    padding: 50px;
+                    box-sizing: border-box;
+                    border: 20px solid #0a192f;
+                    box-shadow: 0 15px 45px rgba(0,0,0,0.4);
+                ">
+                    <div style="position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px; border: 2px solid #d4af37; pointer-events: none;"></div>
+
+                    <div style="z-index: 2; text-align: center;">
+                        <img src="logo.png.jpg" style="height: 90px; margin-bottom: 10px; object-fit: contain;">
+                        <h3 style="font-family: 'Montserrat', sans-serif; letter-spacing: 6px; font-weight: 400; margin: 0; color: #64748b; font-size: 0.8rem;">BAŞARI BELGESİ</h3>
+                        <div style="width: 50px; height: 2px; background: #d4af37; margin: 15px auto;"></div>
+                    </div>
+
+                    <div style="z-index: 2; text-align: center;">
+                        <p style="font-size: 1.1rem; color: #1e293b; margin-bottom: 5px;">Sayın</p>
+                        <h2 id="cert-name" style="
+                            font-family: 'Great Vibes', cursive;
+                            font-size: 5rem;
+                            margin: 10px 0;
+                            color: #0a192f;
+                            font-weight: 400;
+                            line-height: 1.1;
+                        ">İsim Soyisim</h2>
+                        <p style="font-size: 1.1rem; color: #1e293b; margin-top: 10px;">
+                            "Edebi İzmir" platformundaki tüm aşamaları üstün başarıyla tamamlayarak<br>
+                            <span style="font-weight: 600; color: #d4af37; letter-spacing: 1px; font-size: 1.3rem;">EDEBİYAT ELÇİSİ</span><br>
+                            unvanını almaya hak kazanmıştır.
+                        </p>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end; z-index: 2; border-top: 1px solid #f1f5f9; padding-top: 20px;">
+                        <div style="text-align: left;">
+                            <p style="margin: 0; font-size: 0.65rem; color: #94a3b8; letter-spacing: 1px;">TARİH</p>
+                            <p id="cert-date" style="margin: 0; font-weight: 600; font-size: 0.9rem; color: #0a192f;">21.04.2026</p>
+                        </div>
+                        <div style="text-align: center; background: #f8fafc; padding: 5px 25px; border-radius: 20px; border: 1px solid #e2e8f0;">
+                            <p style="margin: 0; font-size: 0.65rem; color: #94a3b8;">DİJİTAL SKOR</p>
+                            <p id="cert-score" style="margin: 0; font-weight: bold; font-size: 1.6rem; color: #d4af37;">0</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <p style="margin: 0; font-size: 0.65rem; color: #94a3b8;">BELGE NO</p>
+                            <p style="margin: 0; font-weight: 600; font-size: 0.9rem; color: #0a192f;">#IZM-2026-TR</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="download-btn" onclick="downloadCertificate()" style="
+                    margin-top: 25px;
+                    background: #d4af37;
+                    color: #0a192f;
+                    padding: 18px;
+                    border: none;
+                    font-weight: bold;
+                    width: 100%;
+                    max-width: 842px;
+                    cursor: pointer;
+                    font-size: 1.1rem;
+                    border-radius: 8px;
+                    transition: all 0.3s ease;
+                    letter-spacing: 1px;
+                ">BELGEYİ PNG OLARAK KAYDET</button>
+            </div>
+
+            <div id="leaderboard-area" style="display:none; width: 100%; max-width: 842px; margin-top: 20px; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px;">
+                <h3 style="color: #d4af37; font-size: 1rem; margin-bottom: 10px;">GÜNCEL SIRALAMA</h3>
+                <div id="leader-list" style="text-align: left; font-size: 0.9rem; color: white;"></div>
+            </div>
+
+            <button id="modal-btn" onclick="closeModal()" style="margin-top: 15px; background: transparent; border: 1px solid #ffffff55; color: white; padding: 10px 25px; cursor: pointer; border-radius: 5px; opacity: 0.8;">Kapat / Devam Et</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
